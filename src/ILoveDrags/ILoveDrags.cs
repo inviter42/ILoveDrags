@@ -15,7 +15,7 @@ public class ILoveDragsPlugin: BaseUnityPlugin
 {
     public const string PluginName = "ILoveDrags";
     public const string Guid = "inviter42.ilovedrags";
-    public const string Version = "1.0.2";
+    public const string Version = "1.0.2.1";
 
     internal static ConfigEntry<bool> ConfigEntryPluginEnabled { get; private set; }
 
@@ -38,7 +38,7 @@ public class ILoveDragsPlugin: BaseUnityPlugin
                && ReflectionUtils.GetMethodInvocationResult(DhhRuntimeInstance, DhhMethodInfo, 0f) is true;
     }
     public static bool IsOverPhiblUi() {
-        if (PhiblRuntimeInstance == null)
+        if (!PhiblRuntimeInstance)
             return false;
 
         if (!ReflectionUtils.GetFieldValue<bool>(PhiblRuntimeInstance, PhiblMainWindowField))
@@ -84,6 +84,7 @@ public class ILoveDragsPlugin: BaseUnityPlugin
         StartCoroutine(SetInstancesRoutine());
     }
 
+    // ReSharper disable Unity.PerformanceAnalysis
     private IEnumerator SetInstancesRoutine() {
         yield return null;
         if (!PhiblRuntimeInstance) SetPhiblInstance();
@@ -121,37 +122,37 @@ public class ILoveDragsPlugin: BaseUnityPlugin
     private void SetReflectionInfo() {
         var phibl = ReflectionUtils.FindType("PHIBL", "PHIBL");
         if (phibl == null) {
-            Logger.LogError($"Unable to find PHIBL type in PHIBL assembly");
+            Logger.LogWarning($"Unable to find PHIBL type in PHIBL assembly");
         } else {
             PhiblMainWindowField = phibl.GetField("mainWindow", BindingFlags.Instance | BindingFlags.NonPublic);
-            if (PhiblMainWindowField == null) Logger.LogError($"Unable to find field 'mainWindow' in PHIBL assembly");
+            if (PhiblMainWindowField == null) Logger.LogWarning($"Unable to find field 'mainWindow' in PHIBL assembly");
         }
 
         var utils = ReflectionUtils.FindType("PHIBL", "UIUtils");
         if (utils == null) {
-            Logger.LogError($"Unable to find UIUtils type in PHIBL assembly");
+            Logger.LogWarning($"Unable to find UIUtils type in PHIBL assembly");
         } else {
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
             PhiblRectField = utils.GetField("windowRect", flags);
-            if (PhiblRectField == null) Logger.LogError($"Unable to find 'windowRect' in PHIBL assembly");
+            if (PhiblRectField == null) Logger.LogWarning($"Unable to find 'windowRect' in PHIBL assembly");
 
             PhiblScaleField = utils.GetField("scale", flags);
-            if (PhiblScaleField == null) Logger.LogError($"Unable to find 'scale' in PHIBL assembly");
+            if (PhiblScaleField == null) Logger.LogWarning($"Unable to find 'scale' in PHIBL assembly");
 
             PhiblCustomScaleField = utils.GetField("customscale", flags);
-            if (PhiblCustomScaleField == null) Logger.LogError($"Unable to find 'customscale' in PHIBL assembly");
+            if (PhiblCustomScaleField == null) Logger.LogWarning($"Unable to find 'customscale' in PHIBL assembly");
         }
 
         var highHeelRuntime = ReflectionUtils.FindType("ProjectHighHeel", "HighHeelRuntime");
         if (highHeelRuntime == null) {
-            Logger.LogError($"Unable to find HighHeelRuntime type in ProjectHighHeel assembly");
+            Logger.LogWarning($"Unable to find HighHeelRuntime type in ProjectHighHeel assembly");
         } else {
             DhhMenuOn = highHeelRuntime.GetField("MenuOn", BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public);
-            if (DhhMenuOn == null) Logger.LogError($"Unable to find 'MenuOn' in ProjectHighHeel assembly");
+            if (DhhMenuOn == null) Logger.LogWarning($"Unable to find 'MenuOn' in ProjectHighHeel assembly");
 
             DhhMethodInfo = highHeelRuntime.GetMethod("withinUI", BindingFlags.Instance | BindingFlags.NonPublic);
-            if (DhhMethodInfo == null) Logger.LogError($"Unable to find 'withinUI' in ProjectHighHeel assembly");
+            if (DhhMethodInfo == null) Logger.LogWarning($"Unable to find 'withinUI' in ProjectHighHeel assembly");
         }
     }
 }
